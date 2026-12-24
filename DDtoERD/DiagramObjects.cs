@@ -71,7 +71,10 @@ namespace DDtoERD
         internal Attribute(string schemaName, string logicalName, string datatype, string relation)
             : this(schemaName, logicalName, datatype)
         {
-            Relation = relation.Trim();
+            if (string.Equals(logicalName.ToLower(), "lookup"))
+                Relation = relation.Trim();
+            else
+                Warnings.Add($"Skipping relation for {logicalName} since it is {datatype}, not 'lookup'");
         }
 
         /// <summary>
@@ -81,7 +84,7 @@ namespace DDtoERD
         {
             string output = LogicalName + " " + DataType;
             if (Relation != null)
-                output += " " + Relation;
+                output += " " + $"[ref: > {Relation}.id]";
             return output;
         }
 

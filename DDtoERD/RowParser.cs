@@ -31,8 +31,19 @@ namespace DDtoERD
         /// </summary>
         internal string ParseGroupingName()
         {
-            // TODO: Read grouping name based on config, format to remove leading/trail notes, & return
-            return "";
+            string name = _row.Cell(_config.Columns.TableGroupName).ToString()?.Trim() ?? "";
+            // Remove leading *(...)
+            if (name.StartsWith("*("))
+            {
+                int endBracket = name.IndexOf(')');
+                if (endBracket >= 0)
+                    name = name[(endBracket + 1)..];
+            }
+            // Remove trailing (...)
+            int bracketPos = name.IndexOf('(');
+            if (bracketPos >= 0)
+                name = name[..bracketPos];
+            return name;
         }
 
         /// <summary>
@@ -40,8 +51,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseSchemaName()
         {
-            // TODO: Read schema name based on config, format to remove leading/trail notes, & return
-            return "";
+            return _row.Cell(_config.Columns.SchemaName).ToString()?.Trim() ?? "";
         }
 
         /// <summary>
@@ -49,8 +59,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseLogicalName()
         {
-            // TODO: Read logical name based on config, format to remove leading/trail notes, & return
-            return "";
+            return _row.Cell(_config.Columns.LogicalName).ToString()?.Trim() ?? "";
         }
 
         /// <summary>
@@ -58,8 +67,8 @@ namespace DDtoERD
         /// </summary>
         internal string ParseDatatype()
         {
-            // TODO: Read datatype based on config, format to remove leading/trail notes, & return
-            return "";
+            string type = _row.Cell(_config.Columns.LogicalName).ToString()?.Trim() ?? "";
+            return FormatDataType(type);
         }
 
         /// <summary>
@@ -67,8 +76,45 @@ namespace DDtoERD
         /// </summary>
         internal string ParseRelation()
         {
-            // TODO: Read relation based on config, format to remove leading/trail notes, & return
-            return "";
+            return _row.Cell(_config.Columns.LogicalName).ToString()?.Trim() ?? "";
+        }
+
+
+        /// <summary>
+        /// Turn the many ways a datatype is written into a single format
+        /// </summary>
+        private string FormatDataType(string longType)
+        {
+            longType = longType.ToLower();
+            int bracketPos = longType.IndexOf('(');
+            string label = bracketPos >= 0
+                ? longType[..bracketPos].Trim()
+                : longType;
+            string suffix = bracketPos >= 0
+                ? longType[bracketPos..]
+                : string.Empty;
+            return label switch
+            {
+                "unique identifier" => "guid [pk]",
+                "single line of text" => "text" + suffix,
+                "multiple lines of text" => "multi_text" + suffix,
+                "whole number" => "number" + suffix,
+                "date only" => "dateonly",
+                "date and time" => "datetime",
+                "global choice" => "choice",
+                "local choice" => "choice",
+                "choice" => "choice",
+                "lookup" => "lookup",
+                "yes/no" => "yes_no",
+                "primary name" => "text",
+                _ => suffix switch
+                {
+                    "(concat)" => "concat",
+                    "(concat,201)" => "concat",
+                    _ => label + suffix
+                }
+            };
+            // maybe get relationship if choice to verify y/n (becomes choice(yn)
         }
     }
 }
