@@ -1,5 +1,5 @@
 ﻿using ClosedXML.Excel;
-using System.Drawing;
+// can't import System.Drawing.Color because it overlaps with the ClosedXML.Excel.Color
 
 namespace DDtoERD
 {
@@ -9,6 +9,8 @@ namespace DDtoERD
     /// <remarks>Return true = skip, return false = parse</remarks>
     internal static class SkipConditionLibrary
     {
+        // TODO: Only strikethrough is working
+
         internal static bool IsEmpty(IXLCell cell)
         {
             return cell.IsEmpty();
@@ -74,25 +76,25 @@ namespace DDtoERD
     /// </summary>
     internal static class CellMetadataChecker
     {
-        internal static bool FillIsColor(IXLCell cell, Color color)
+        internal static bool FillIsColor(IXLCell cell, System.Drawing.Color target)
         {
             XLColor fillColor = cell.Style.Fill.BackgroundColor;
             if (fillColor.ColorType == XLColorType.Color)
             {
-                Color c = fillColor.Color;
-                if (c.R > color.R && c.G > color.G && c.B < color.B)
+                System.Drawing.Color current = fillColor.Color;
+                if (current == target)
                     return true;
             }
             return false;
         }
 
-        internal static bool FontIsColor(IXLCell cell, Color color)
+        internal static bool FontIsColor(IXLCell cell, System.Drawing.Color target)
         {
             XLColor fontColor = cell.Style.Font.FontColor;
             if (fontColor.ColorType == XLColorType.Color)
             {
-                Color c = fontColor.Color;
-                if (c.R > color.R && c.G < color.G && c.B < color.B)
+                System.Drawing.Color current = fontColor.Color;
+                if (current == target)
                     return true;
             }
             return false;
@@ -104,11 +106,11 @@ namespace DDtoERD
     /// </summary>
     internal static class StandardColors
     {
-        internal static Color Red = Color.FromArgb(red: 200, green: 100, blue: 100);
-        internal static Color Yellow = Color.FromArgb(red: 200, green: 200, blue: 150);
-        internal static Color Orange = Color.FromArgb(red: 255, green: 192, blue: 0);
-        internal static Color Green = Color.FromArgb(red: 146, green: 208, blue: 80);
-        internal static Color LightGreen = Color.FromArgb(red: 198, green: 239, blue: 206);
-        internal static Color Grey25 = Color.FromArgb(red: 191, green: 191, blue: 191); // White, Background 1, Darker 25%
+        internal static System.Drawing.Color Red = System.Drawing.Color.FromArgb(red: 200, green: 100, blue: 100);
+        internal static System.Drawing.Color Yellow = System.Drawing.Color.FromArgb(red: 200, green: 200, blue: 150);
+        internal static System.Drawing.Color Orange = System.Drawing.Color.FromArgb(red: 255, green: 192, blue: 0);
+        internal static System.Drawing.Color Green = System.Drawing.Color.FromArgb(red: 146, green: 208, blue: 80);
+        internal static System.Drawing.Color LightGreen = System.Drawing.Color.FromArgb(red: 198, green: 239, blue: 206);
+        internal static System.Drawing.Color Grey25 = System.Drawing.Color.FromArgb(red: 191, green: 191, blue: 191); // White, Background 1, Darker 25%
     }
 }

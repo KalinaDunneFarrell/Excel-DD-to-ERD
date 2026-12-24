@@ -31,7 +31,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseGroupingName()
         {
-            string name = _row.Cell(_config.Columns.TableGroupName).ToString()?.Trim() ?? "";
+            string name = _row.Cell(_config.Columns.TableGroupName).Value.ToString()?.Trim() ?? "";
             // Remove leading *(...)
             if (name.StartsWith("*("))
             {
@@ -51,7 +51,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseSchemaName()
         {
-            return _row.Cell(_config.Columns.SchemaName).ToString()?.Trim() ?? "";
+            return _row.Cell(_config.Columns.SchemaName).Value.ToString()?.Trim() ?? "";
         }
 
         /// <summary>
@@ -59,7 +59,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseLogicalName()
         {
-            return _row.Cell(_config.Columns.LogicalName).ToString()?.Trim() ?? "";
+            return _row.Cell(_config.Columns.LogicalName).Value.ToString()?.Trim() ?? "";
         }
 
         /// <summary>
@@ -67,7 +67,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseDatatype()
         {
-            string type = _row.Cell(_config.Columns.LogicalName).ToString()?.Trim() ?? "";
+            string type = _row.Cell(_config.Columns.DataType).Value.ToString()?.Trim() ?? "";
             return FormatDataType(type);
         }
 
@@ -76,7 +76,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseRelation()
         {
-            return _row.Cell(_config.Columns.LogicalName).ToString()?.Trim() ?? "";
+            return _row.Cell(_config.Columns.Relation).Value.ToString()?.Trim() ?? "";
         }
 
 

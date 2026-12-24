@@ -55,6 +55,7 @@ namespace DDtoERD
 
             // Paste output into user's clipboard
             ClipboardService.SetText(output.ToString());
+            Console.WriteLine("Output copied to clipboard");
         }
 
         /// <summary>
@@ -84,20 +85,26 @@ namespace DDtoERD
                 {
                     // format the table & add output if it exists & has attributes
                     if (currentTable != null && currentTable.Attributes.Count() > 0)
-                        output.Append(currentTable.Format());
+                        output.AppendLine(currentTable.Format());
 
                     // start new table & print any warnings
                     currentTable = new Table(groupingName, parser.ParseSchemaName(), parser.ParseLogicalName());
                     if (currentTable.Warnings.Count() > 0)
                     {
                         foreach (string warning in currentTable.Warnings)
-                            Console.WriteLine($"Warning for {groupingName}: {warning}");
+                            Console.WriteLine($"Warning for row {i}: {warning}");
                     }
                 }
                 // adding attribute to current table
                 else
                 {
-                    currentTable.Attributes.Add(parser.ParseAttribute());
+                    Attribute attribute = parser.ParseAttribute();
+                    currentTable.Attributes.Add(attribute);
+                    if (attribute.Warnings.Count() > 0)
+                    {
+                        foreach (string warning in attribute.Warnings)
+                            Console.WriteLine($"Warning for row {i}: {warning}");
+                    }
                 }
             }
         }
