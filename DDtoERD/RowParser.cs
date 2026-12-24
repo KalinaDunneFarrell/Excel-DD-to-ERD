@@ -16,7 +16,7 @@ namespace DDtoERD
         /// <summary>
         /// Turn the entire row into an attribute
         /// </summary>
-        internal Attribute ParseRow()
+        internal Attribute ParseAttribute()
         {
             return new Attribute(
                 schemaName: ParseSchemaName(),

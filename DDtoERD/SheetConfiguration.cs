@@ -6,7 +6,7 @@ namespace DDtoERD
     {
         internal ColumnConfiguration Columns;
         private readonly List<Func<IXLCell, bool>> _skipConditions;
-        private readonly Func<IXLRow, bool> _stopCondition;
+        private readonly Func<IXLRow, bool>? _stopCondition = null;
 
         /// <summary>
         /// Define a sheet without any stop conditions
@@ -79,6 +79,24 @@ namespace DDtoERD
             StopConditionLibrary.IsGreyLine,
             SkipConditionLibrary.IsRedFont, SkipConditionLibrary.IsYellowFill, SkipConditionLibrary.IsStrikethrough
         );
+
+
+        internal bool ShouldSkipRow(IXLRow row)
+        {
+            // TODO: implement SkipConditions.Any()
+            return false;
+        }
+
+        /// <summary>
+        /// Run the Stop Condition, if configured
+        /// </summary>
+        internal bool ShouldStopParsing(IXLRow row)
+        {
+            if (_stopCondition == null)
+                return false;
+            else
+                return _stopCondition(row);
+        }
     }
 
 
