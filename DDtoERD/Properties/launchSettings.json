@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "DDtoERD": {
+      "commandName": "Project",
+      "commandLineArgs": "\"C:\\Users\\Kalin\\Visual Studio\\repos\\Excel-DD-to-ERD\\Mockup.xlsx\" \"core\" \"false\""
+    }
+  }
+}

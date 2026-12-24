@@ -30,8 +30,14 @@ namespace DDtoERD
             string definition = $"Table {LogicalName} {{\n";
             string attributes = "";
             foreach (Attribute attribute in Attributes)
-                attributes += $"{TAB}{attribute.Format}\n";
-            return definition + attributes + "}";
+            {
+                if (attribute.IsIdAttribute)
+                    attributes += $"{TAB}id guid [pk]";
+                else
+                    attributes += $"{TAB}{attribute.Format()}";
+                attributes += "\n";
+            }
+            return definition + attributes + "}\n";
         }
 
     }
@@ -42,10 +48,12 @@ namespace DDtoERD
     /// </summary>
     internal class Attribute
     {
-        internal string SchemaName { get; private set; }
-        internal string LogicalName { get; private set; }
-        internal string DataType { get; private set; }
+        internal string? SchemaName { get; private set; }
+        internal string? LogicalName { get; private set; }
+        internal string? DataType { get; private set; }
         internal string? Relation { get; private set; }
+
+        internal bool IsIdAttribute { get; set; } = false;
 
         /// <summary>
         /// Collection of warnings to print to console
@@ -57,12 +65,20 @@ namespace DDtoERD
         /// </summary>
         internal Attribute(string schemaName, string logicalName, string datatype)
         {
-            SchemaName = schemaName.Trim();
-            LogicalName = logicalName.Trim();
-            DataType = datatype.Trim();
+            // ID is overridden
+            if (string.Equals(schemaName, "ID") && string.Equals(logicalName, "ID"))
+                IsIdAttribute = true;
 
-            CheckLogicalIsLowercase();
-            CheckSchemaLogicalMatch();
+            // Not id - construct normally
+            else
+            {
+                SchemaName = schemaName.Trim();
+                LogicalName = logicalName.Trim();
+                DataType = datatype.Trim();
+
+                CheckLogicalIsLowercase();
+                CheckSchemaLogicalMatch();
+            }
         }
 
         /// <summary>
@@ -71,10 +87,10 @@ namespace DDtoERD
         internal Attribute(string schemaName, string logicalName, string datatype, string relation)
             : this(schemaName, logicalName, datatype)
         {
-            if (string.Equals(logicalName.ToLower(), "lookup"))
+            if (string.Equals(datatype.ToLower(), "lookup"))
                 Relation = relation.Trim();
             else
-                Warnings.Add($"Skipping relation for {logicalName} since it is {datatype}, not 'lookup'");
+                Warnings.Add($"Skipping relation since it is '{datatype}', not 'lookup'");
         }
 
         /// <summary>
@@ -93,7 +109,7 @@ namespace DDtoERD
         /// </summary>
         private void CheckLogicalIsLowercase()
         {
-            if (!string.Equals(LogicalName, LogicalName.ToLower()))
+            if (!string.Equals(LogicalName, LogicalName!.ToLower()))
                 Warnings.Add($"Logical name '{LogicalName}' is not lower case");
         }
 
@@ -103,7 +119,7 @@ namespace DDtoERD
         private void CheckSchemaLogicalMatch()
         {
             // Set both to lower to make sure it's not triggering because logical isn't lower
-            if (!string.Equals(SchemaName.ToLower(), LogicalName.ToLower()))
+            if (!string.Equals(SchemaName!.ToLower(), LogicalName!.ToLower()))
                 Warnings.Add($"Schema and logical names do not match: {SchemaName}, {LogicalName}");
         }
     }
