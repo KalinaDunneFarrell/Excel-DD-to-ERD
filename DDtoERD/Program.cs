@@ -41,7 +41,7 @@ namespace DDtoERD
                 {
                     SheetConfiguration config = SheetConfiguration.GetConfiguration(sheetName, onlyGreen);
                     IXLWorksheet sheet = workbook.Worksheet(sheetName);
-                    new SheetParser(sheet, config, output).Parse();
+                    ParseSheet(sheet, config, output);
                 }
                 catch (Exception e)
                 {
@@ -49,6 +49,51 @@ namespace DDtoERD
                     continue;
                 }
                 Console.WriteLine($"Parsed {sheetName}");
+            }
+        }
+
+        /// <summary>
+        /// Parse an entire sheet and use the string builder to create the output
+        /// </summary>
+        private static void ParseSheet(IXLWorksheet sheet, SheetConfiguration config, StringBuilder output)
+        {
+            Table? currentTable = null;
+
+            // for each row, skipping 1st row
+            for (int i = 2; i <= sheet.RowsUsed().Count(); i++)
+            {
+                IXLRow row = sheet.Row(i);
+
+                if (config.ShouldStopParsing(row))
+                    break;
+
+                if (config.ShouldSkipRow(row))
+                    continue;
+
+                // Get group name
+                RowParser parser = new(row, config);
+                string groupingName = parser.ParseGroupingName();
+
+                // starting new table
+                if (currentTable == null || !string.Equals(groupingName, currentTable.GroupingName))
+                {
+                    // format the table & add output if it exists & has attributes
+                    if (currentTable != null && currentTable.Attributes.Count() > 0)
+                        output.Append(currentTable.Format());
+
+                    // start new table & print any warnings
+                    currentTable = new Table(groupingName, parser.ParseSchemaName(), parser.ParseLogicalName());
+                    if (currentTable.Warnings.Count() > 0)
+                    {
+                        foreach (string warning in currentTable.Warnings)
+                            Console.WriteLine($"Warning for {groupingName}: {warning}");
+                    }
+                }
+                // adding attribute to current table
+                else
+                {
+                    currentTable.Attributes.Add(parser.ParseAttribute());
+                }
             }
         }
     }
