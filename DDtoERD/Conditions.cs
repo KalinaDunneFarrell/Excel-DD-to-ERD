@@ -59,7 +59,7 @@ namespace DDtoERD
             // if any cell isn't grey, this is not a dividing line
             foreach (IXLCell cell in row.Cells())
             {
-                if (!CellMetadataChecker.FillIsColor(cell, StandardColors.Grey))
+                if (!CellMetadataChecker.FillIsColor(cell, StandardColors.Grey25))
                     return false;
             }
 
@@ -109,6 +109,6 @@ namespace DDtoERD
         internal static Color Orange = Color.FromArgb(red: 255, green: 192, blue: 0);
         internal static Color Green = Color.FromArgb(red: 146, green: 208, blue: 80);
         internal static Color LightGreen = Color.FromArgb(red: 198, green: 239, blue: 206);
-        internal static Color Grey = Color.FromArgb(red: 200, green: 200, blue: 150); // TODO grey
+        internal static Color Grey25 = Color.FromArgb(red: 191, green: 191, blue: 191); // White, Background 1, Darker 25%
     }
 }

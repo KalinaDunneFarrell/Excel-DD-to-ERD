@@ -1,5 +1,6 @@
 ﻿using ClosedXML.Excel;
 using System.Text;
+using TextCopy;
 
 namespace DDtoERD
 {
@@ -35,6 +36,7 @@ namespace DDtoERD
             string[] sheetNames = args[1].Split(',');
             StringBuilder output = new();
 
+            // Parse the workbook
             foreach (string sheetName in sheetNames)
             {
                 try
@@ -45,11 +47,14 @@ namespace DDtoERD
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine($"Error parsing {sheetName}: {e.Message}");
+                    Console.WriteLine($"Error parsing worksheet '{sheetName}': {e.Message}");
                     continue;
                 }
                 Console.WriteLine($"Parsed {sheetName}");
             }
+
+            // Paste output into user's clipboard
+            ClipboardService.SetText(output.ToString());
         }
 
         /// <summary>
