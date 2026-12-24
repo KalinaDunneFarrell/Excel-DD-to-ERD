@@ -26,8 +26,12 @@ namespace DDtoERD
         /// </summary>
         internal string Format()
         {
-            // TODO: Format Table into DBDiagram syntax
-            return "";
+            string TAB = "   ";
+            string definition = $"Table {LogicalName} {{\n";
+            string attributes = "";
+            foreach (Attribute attribute in Attributes)
+                attributes += $"{TAB}{attribute.Format}\n";
+            return definition + attributes + "}";
         }
 
     }
@@ -38,8 +42,6 @@ namespace DDtoERD
     /// </summary>
     internal class Attribute
     {
-        private const string TAB = "   ";
-
         internal string SchemaName { get; private set; }
         internal string LogicalName { get; private set; }
         internal string DataType { get; private set; }
@@ -77,8 +79,10 @@ namespace DDtoERD
         /// </summary>
         internal string Format()
         {
-            // TODO: Format Attribute into DBDiagram syntax
-            return "";
+            string output = LogicalName + " " + DataType;
+            if (Relation != null)
+                output += " " + Relation;
+            return output;
         }
 
         /// <summary>
