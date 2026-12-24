@@ -43,7 +43,7 @@ namespace DDtoERD
             };
 
             if (onlyGreen)
-                config._skipConditions.Add(SkipConditionLibrary.IsNotGreen);
+                config._skipConditions.Insert(0, SkipConditionLibrary.IsNotGreen);
 
             return config;
         }
@@ -80,11 +80,13 @@ namespace DDtoERD
             SkipConditionLibrary.IsRedFont, SkipConditionLibrary.IsYellowFill, SkipConditionLibrary.IsStrikethrough
         );
 
-
+        /// <summary>
+        /// Determine if the row should be skipped based on the first cell in the row
+        /// </summary>
         internal bool ShouldSkipRow(IXLRow row)
         {
-            // TODO: implement SkipConditions.Any()
-            return false;
+            IXLCell cell = row.Cell(1);
+            return _skipConditions.Any(condition => condition(cell));
         }
 
         /// <summary>
@@ -158,57 +160,5 @@ namespace DDtoERD
     {
         A = 1, B = 2, C = 3, D = 4,
         E = 5, F = 6, G = 7, H = 8
-    }
-
-    /// <summary>
-    /// Collection of functions meant to be used to check a cell to see if the row should be skipped
-    /// </summary>
-    internal static class SkipConditionLibrary
-    {
-        // TODO: Do I need an 'if empty'?
-
-        internal static bool IsNotGreen(IXLCell cell)
-        {
-            // TODO: check if the cell is filled with green or is green text
-            // Skipping when not green, so if it is green: return false, if it isn't green: return true
-            return false;
-        }
-
-        internal static bool IsRedFont(IXLCell cell)
-        {
-            // TODO: Check if cell is red font
-            return false;
-        }
-
-        internal static bool IsYellowFill(IXLCell cell)
-        {
-            // TODO: Check if cell is yellow fill
-            return false;
-        }
-
-        internal static bool IsOrangeFill(IXLCell cell)
-        {
-            // TODO: Check if cell is orange fill
-            return false;
-        }
-
-        internal static bool IsStrikethrough(IXLCell cell)
-        {
-            // TODO: Check if cell is strikethrough
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// Collection of methods used to check if the sheet should stop processing
-    /// </summary>
-    /// <remarks>Really only for TP, but is a separate class to match the format of SkipConditions</remarks>
-    internal static class StopConditionLibrary
-    {
-        internal static bool IsGreyLine(IXLRow row)
-        {
-            // TODO: Check if row is fully empty & filled grey
-            return false;
-        }
     }
 }
