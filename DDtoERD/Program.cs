@@ -39,6 +39,7 @@ namespace DDtoERD
             // Parse the workbook
             foreach (string sheetName in sheetNames)
             {
+                Console.WriteLine($"Parsing '{sheetName}'");
                 try
                 {
                     SheetConfiguration config = SheetConfiguration.GetConfiguration(sheetName, onlyGreen);
@@ -50,7 +51,7 @@ namespace DDtoERD
                     Console.WriteLine($"Error parsing worksheet '{sheetName}': {e.Message}");
                     continue;
                 }
-                Console.WriteLine($"Parsed {sheetName}");
+                Console.WriteLine($"Parsed '{sheetName}'\n");
             }
 
             // Paste output into user's clipboard
@@ -73,9 +74,6 @@ namespace DDtoERD
                 if (config.ShouldStopParsing(row))
                     break;
 
-                if (config.ShouldSkipRow(row))
-                    continue;
-
                 // Get group name
                 RowParser parser = new(row, config);
                 string groupingName = parser.ParseGroupingName();
@@ -92,21 +90,29 @@ namespace DDtoERD
                     if (currentTable.Warnings.Count() > 0)
                     {
                         foreach (string warning in currentTable.Warnings)
-                            Console.WriteLine($"Warning for row {i}: {warning}");
+                            Console.WriteLine($" > Warning for row {i}: {warning}");
                     }
                 }
-                // adding attribute to current table
                 else
                 {
+                    // Do not skip table definitions
+                    if (config.ShouldSkipRow(row))
+                        continue;
+
+                    // adding attribute to current table
                     Attribute attribute = parser.ParseAttribute();
                     currentTable.Attributes.Add(attribute);
                     if (attribute.Warnings.Count() > 0)
                     {
                         foreach (string warning in attribute.Warnings)
-                            Console.WriteLine($"Warning for row {i}: {warning}");
+                            Console.WriteLine($" > Warning for row {i}: {warning}");
                     }
                 }
             }
+
+            // format the last table & add output if it exists & has attributes
+            if (currentTable != null && currentTable.Attributes.Count() > 0)
+                output.AppendLine(currentTable.Format());
         }
     }
 }

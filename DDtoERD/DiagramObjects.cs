@@ -82,15 +82,13 @@ namespace DDtoERD
         }
 
         /// <summary>
-        /// Create an attribute with a relation
+        /// Create an attribute with a relation if datatype == lookup
         /// </summary>
         internal Attribute(string schemaName, string logicalName, string datatype, string relation)
             : this(schemaName, logicalName, datatype)
         {
             if (string.Equals(datatype.ToLower(), "lookup"))
                 Relation = relation.Trim();
-            else
-                Warnings.Add($"Skipping relation since it is '{datatype}', not 'lookup'");
         }
 
         /// <summary>
