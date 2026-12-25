@@ -34,11 +34,11 @@ namespace DDtoERD
             string name = _row.Cell(_config.Columns.TableGroupName).Value.ToString()?.Trim() ?? "";
             // Remove leading *(...)
             if (name.StartsWith("*("))
-            {
-                int endBracket = name.IndexOf(')');
-                if (endBracket >= 0)
-                    name = name[(endBracket + 1)..];
-            }
+                name = name.Substring(2);
+            // Remove leading (...)
+            else if (name.StartsWith("("))
+                name = name.Substring(1);
+
             // Remove trailing (...)
             int bracketPos = name.IndexOf('(');
             if (bracketPos >= 0)
@@ -97,7 +97,7 @@ namespace DDtoERD
             {
                 "unique identifier" => "guid [pk]",
                 "single line of text" => "text" + suffix,
-                "multiple lines of text" => "multi_text" + suffix,
+                "multiple lines of text" => "multitext" + suffix,
                 "whole number" => "number" + suffix,
                 "date only" => "dateonly",
                 "date and time" => "datetime",
@@ -105,7 +105,7 @@ namespace DDtoERD
                 "local choice" => "choice",
                 "choice" => "choice",
                 "lookup" => "lookup",
-                "yes/no" => "yes_no",
+                "yes/no" => "yesno",
                 "primary name" => "text",
                 _ => suffix switch
                 {
