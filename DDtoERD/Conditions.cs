@@ -14,28 +14,28 @@ namespace DDtoERD
             return cell.IsEmpty();
         }
 
-        internal static bool IsNotGreen(CellMetadataChecker checker, IXLCell cell)
+        internal static bool IsNotGreen(IXLCell cell)
         {
-            bool isGreenFont = checker.FontIsStandardColor(cell, StandardColors.Green) || checker.FontIsStandardColor(cell, StandardColors.LightGreen);
-            bool isGreenFill = checker.FillIsStandardColor(cell, StandardColors.Green) || checker.FillIsStandardColor(cell, StandardColors.LightGreen);
+            bool isGreenFont = CellMetadataChecker.FontIsStandardColor(cell, StandardColors.Green) || CellMetadataChecker.FontIsStandardColor(cell, StandardColors.LightGreen);
+            bool isGreenFill = CellMetadataChecker.FillIsStandardColor(cell, StandardColors.Green) || CellMetadataChecker.FillIsStandardColor(cell, StandardColors.LightGreen);
 
             // if green font or fill, return false
             return !(isGreenFont || isGreenFill);
         }
 
-        internal static bool IsRedFont(CellMetadataChecker checker, IXLCell cell)
+        internal static bool IsRedFont(IXLCell cell)
         {
-            return checker.FontIsStandardColor(cell, StandardColors.Red);
+            return CellMetadataChecker.FontIsStandardColor(cell, StandardColors.Red);
         }
 
-        internal static bool IsYellowFill(CellMetadataChecker checker, IXLCell cell)
+        internal static bool IsYellowFill(IXLCell cell)
         {
-            return checker.FillIsStandardColor(cell, StandardColors.Yellow);
+            return CellMetadataChecker.FillIsStandardColor(cell, StandardColors.Yellow);
         }
 
-        internal static bool IsOrangeFill(CellMetadataChecker checker, IXLCell cell)
+        internal static bool IsOrangeFill(IXLCell cell)
         {
-            return checker.FillIsStandardColor(cell, StandardColors.Orange);
+            return CellMetadataChecker.FillIsStandardColor(cell, StandardColors.Orange);
         }
 
         internal static bool IsStrikethrough(IXLCell cell)
@@ -50,7 +50,7 @@ namespace DDtoERD
     /// <remarks>Really only for TP, but is a separate class to match the format of SkipConditions</remarks>
     internal static class StopConditionLibrary
     {
-        internal static bool IsGreyLine(CellMetadataChecker checker, IXLRow row)
+        internal static bool IsGreyLine(IXLRow row)
         {
             // do not skip if it has data
             if (!row.IsEmpty())
@@ -60,7 +60,7 @@ namespace DDtoERD
             for (int i = 1; i <= 10; i++)
             {
                 IXLCell cell = row.Cell(i);
-                if (!checker.FillisThemeColor(cell, ThemeColors.Grey25.Theme, ThemeColors.Grey25.Tint))
+                if (!CellMetadataChecker.FillisThemeColor(cell, ThemeColors.Grey25.Theme, ThemeColors.Grey25.Tint))
                     return false;
             }
 
@@ -73,15 +73,9 @@ namespace DDtoERD
     /// <summary>
     /// General methods to check a cell against a color
     /// </summary>
-    internal class CellMetadataChecker
+    internal static class CellMetadataChecker
     {
-        private readonly IXLWorkbook _workbook;
-        internal CellMetadataChecker(IXLWorkbook workbook)
-        {
-            _workbook = workbook;
-        }
-
-        internal bool FillIsStandardColor(IXLCell cell, System.Drawing.Color target)
+        internal static bool FillIsStandardColor(IXLCell cell, System.Drawing.Color target)
         {
             XLColor fillColor = cell.Style.Fill.BackgroundColor;
             if (fillColor.ColorType == XLColorType.Color)
@@ -93,7 +87,7 @@ namespace DDtoERD
             return false;
         }
 
-        internal bool FontIsStandardColor(IXLCell cell, System.Drawing.Color target)
+        internal static bool FontIsStandardColor(IXLCell cell, System.Drawing.Color target)
         {
             XLColor fontColor = cell.Style.Font.FontColor;
             if (fontColor.ColorType == XLColorType.Color)
@@ -105,7 +99,7 @@ namespace DDtoERD
             return false;
         }
 
-        internal bool FillisThemeColor(IXLCell cell, XLThemeColor targetTheme, double targetTint)
+        internal static bool FillisThemeColor(IXLCell cell, XLThemeColor targetTheme, double targetTint)
         {
             XLColor fill = cell.Style.Fill.BackgroundColor;
 

@@ -42,8 +42,7 @@ namespace DDtoERD
                 Console.WriteLine($"Parsing '{sheetName}'");
                 try
                 {
-                    CellMetadataChecker checker = new(workbook);
-                    SheetConfiguration config = SheetConfiguration.GetConfiguration(checker, sheetName, onlyGreen);
+                    SheetConfiguration config = SheetConfiguration.GetConfiguration(sheetName, onlyGreen);
                     IXLWorksheet sheet = workbook.Worksheet(sheetName);
                     ParseSheet(sheet, config, output);
                 }

@@ -30,55 +30,55 @@ namespace DDtoERD
         /// Get the configuration for the current sheet
         /// </summary>
         /// <remarks>MUST BE UPDATED FOR THE OFFICAL DD</remarks>
-        internal static SheetConfiguration GetConfiguration(CellMetadataChecker checker, string sheetName, bool onlyGreen)
+        internal static SheetConfiguration GetConfiguration(string sheetName, bool onlyGreen)
         {
             // based on name (lower) create the 
             return sheetName.Trim().ToLowerInvariant() switch
             {
                 "core" => Create(
-                    checker, onlyGreen,
+                    onlyGreen,
                     new ColumnConfiguration(Column.D, Column.F),
                     skipConditions: new Func<IXLCell, bool>[]
                     {
-                        cell => SkipConditionLibrary.IsRedFont(checker, cell),
-                        cell => SkipConditionLibrary.IsYellowFill(checker, cell),
+                        SkipConditionLibrary.IsRedFont,
+                        SkipConditionLibrary.IsYellowFill,
                         SkipConditionLibrary.IsStrikethrough
                     }
                 ),
 
                 "sales" => Create(
-                    checker, onlyGreen,
+                    onlyGreen,
                     new ColumnConfiguration(Column.D, Column.E),
                     skipConditions: new Func<IXLCell, bool>[]
                     {
-                        cell => SkipConditionLibrary.IsRedFont(checker, cell),
-                        cell => SkipConditionLibrary.IsYellowFill(checker, cell),
+                        SkipConditionLibrary.IsRedFont,
+                        SkipConditionLibrary.IsYellowFill,
                         SkipConditionLibrary.IsStrikethrough,
-                        cell => SkipConditionLibrary.IsOrangeFill(checker, cell)
+                        SkipConditionLibrary.IsOrangeFill
                     }
                 ),
 
                 "operations" => Create(
-                    checker, onlyGreen,
+                    onlyGreen,
                     new ColumnConfiguration(Column.E, Column.F),
                     skipConditions: new Func<IXLCell, bool>[]
                     {
-                        cell => SkipConditionLibrary.IsRedFont(checker, cell),
-                        cell => SkipConditionLibrary.IsYellowFill(checker, cell),
+                        SkipConditionLibrary.IsRedFont,
+                        SkipConditionLibrary.IsYellowFill,
                         SkipConditionLibrary.IsStrikethrough
                     }
                 ),
 
                 "support" => Create(
-                    checker, onlyGreen,
+                    onlyGreen,
                     new ColumnConfiguration(Column.D, Column.E),
                     skipConditions: new Func<IXLCell, bool>[]
                     {
-                        cell => SkipConditionLibrary.IsRedFont(checker, cell),
-                        cell => SkipConditionLibrary.IsYellowFill(checker, cell),
+                        SkipConditionLibrary.IsRedFont,
+                        SkipConditionLibrary.IsYellowFill,
                         SkipConditionLibrary.IsStrikethrough
                     },
-                    stopCondition: row => StopConditionLibrary.IsGreyLine(checker, row)
+                    stopCondition: StopConditionLibrary.IsGreyLine
                 ),
 
                 _ => throw new Exception($"{sheetName.Trim().ToLowerInvariant()} not supported")
@@ -94,7 +94,6 @@ namespace DDtoERD
         /// <param name="skipConditions">Functions where if they return true, skip the row</param>
         /// <param name="stopCondition">A function that will the sheet parsing at that row</param>
         private static SheetConfiguration Create(
-            CellMetadataChecker checker,
             bool onlyGreen,
             ColumnConfiguration columns,
             Func<IXLCell, bool>[] skipConditions,
@@ -104,7 +103,7 @@ namespace DDtoERD
             var conditions = new List<Func<IXLCell, bool>>();
 
             if (onlyGreen)
-                conditions.Add(cell => SkipConditionLibrary.IsNotGreen(checker, cell));
+                conditions.Add(SkipConditionLibrary.IsNotGreen);
 
             conditions.AddRange(skipConditions);
 
