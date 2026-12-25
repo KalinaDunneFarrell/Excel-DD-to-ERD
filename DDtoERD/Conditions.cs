@@ -114,11 +114,11 @@ namespace DDtoERD
     /// </summary>
     internal static class StandardColors
     {
-        internal static System.Drawing.Color Red = System.Drawing.Color.FromArgb(red: 255, green: 0, blue: 0); // ff0000
-        internal static System.Drawing.Color Yellow = System.Drawing.Color.FromArgb(red: 255, green: 255, blue: 0); // ffff00
-        internal static System.Drawing.Color Orange = System.Drawing.Color.FromArgb(red: 255, green: 192, blue: 0); // ffc000
-        internal static System.Drawing.Color Green = System.Drawing.Color.FromArgb(red: 0, green: 176, blue: 80); // 00b050
-        internal static System.Drawing.Color LightGreen = System.Drawing.Color.FromArgb(red: 146, green: 208, blue: 80); // 92d050
+        internal static readonly System.Drawing.Color Red = System.Drawing.Color.FromArgb(red: 255, green: 0, blue: 0); // ff0000
+        internal static readonly System.Drawing.Color Yellow = System.Drawing.Color.FromArgb(red: 255, green: 255, blue: 0); // ffff00
+        internal static readonly System.Drawing.Color Orange = System.Drawing.Color.FromArgb(red: 255, green: 192, blue: 0); // ffc000
+        internal static readonly System.Drawing.Color Green = System.Drawing.Color.FromArgb(red: 0, green: 176, blue: 80); // 00b050
+        internal static readonly System.Drawing.Color LightGreen = System.Drawing.Color.FromArgb(red: 146, green: 208, blue: 80); // 92d050
 
     }
 

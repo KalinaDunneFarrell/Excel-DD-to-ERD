@@ -27,17 +27,12 @@ namespace DDtoERD
         internal string Format()
         {
             string TAB = "   ";
-            string definition = $"Table {LogicalName} {{\n";
-            string attributes = "";
-            foreach (Attribute attribute in Attributes)
-            {
-                if (attribute.IsIdAttribute)
-                    attributes += $"{TAB}id guid [pk]";
-                else
-                    attributes += $"{TAB}{attribute.Format()}";
-                attributes += "\n";
-            }
-            return definition + attributes + "}\n";
+            string attributes = string.Join(
+                "\n",
+                Attributes.Select(attribute => $"{TAB}{attribute.Format()}")
+            );
+
+            return $"Table {LogicalName} {{\n{attributes}\n}}\n";
         }
 
     }
@@ -48,9 +43,9 @@ namespace DDtoERD
     /// </summary>
     internal class Attribute
     {
-        internal string? SchemaName { get; private set; }
-        internal string? LogicalName { get; private set; }
-        internal string? DataType { get; private set; }
+        internal string SchemaName { get; private set; }
+        internal string LogicalName { get; private set; }
+        internal string DataType { get; private set; }
         internal string? Relation { get; private set; }
 
         internal bool IsIdAttribute { get; set; } = false;
@@ -67,7 +62,11 @@ namespace DDtoERD
         {
             // ID is overridden
             if (string.Equals(schemaName, "ID") && string.Equals(logicalName, "ID"))
-                IsIdAttribute = true;
+            {
+                LogicalName = "id";
+                DataType = "guid [pk]";
+                SchemaName = "ID";
+            }
 
             // Not id - construct normally
             else
@@ -96,8 +95,8 @@ namespace DDtoERD
         /// </summary>
         internal string Format()
         {
-            string output = LogicalName + " " + DataType;
-            if (Relation != null)
+            string output = $"{LogicalName} {DataType}";
+            if (!string.IsNullOrWhiteSpace(Relation))
                 output += " " + $"[ref: > {Relation}.id]";
             return output;
         }

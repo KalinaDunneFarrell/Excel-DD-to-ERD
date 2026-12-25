@@ -9,20 +9,13 @@ namespace DDtoERD
         private readonly Func<IXLRow, bool>? _stopCondition = null;
 
         /// <summary>
-        /// Define a sheet without any stop conditions
+        /// Define a sheet with a stop condition
         /// </summary>
-        private SheetConfiguration(ColumnConfiguration columns, params Func<IXLCell, bool>[] skipConditions)
+        private SheetConfiguration(ColumnConfiguration columns, Func<IXLCell,
+            bool>[] skipConditions, Func<IXLRow, bool>? stopCondition = null)
         {
             Columns = columns;
             _skipConditions = skipConditions.ToList()!;
-        }
-
-        /// <summary>
-        /// Define a sheet with a stop condition
-        /// </summary>
-        private SheetConfiguration(ColumnConfiguration columns, Func<IXLRow, bool> stopCondition, params Func<IXLCell, bool>[] skipConditions)
-            : this(columns, skipConditions)
-        {
             _stopCondition = stopCondition;
         }
 
@@ -32,56 +25,43 @@ namespace DDtoERD
         /// <remarks>MUST BE UPDATED FOR THE OFFICAL DD</remarks>
         internal static SheetConfiguration GetConfiguration(string sheetName, bool onlyGreen)
         {
+            Func<IXLCell, bool>[] commonConditions =
+            {
+                SkipConditionLibrary.IsRedFont,
+                SkipConditionLibrary.IsYellowFill,
+                SkipConditionLibrary.IsStrikethrough
+            };
+
+
             // based on name (lower) create the 
             return sheetName.Trim().ToLowerInvariant() switch
             {
                 "core" => Create(
                     onlyGreen,
                     new ColumnConfiguration(Column.D, Column.F),
-                    skipConditions: new Func<IXLCell, bool>[]
-                    {
-                        SkipConditionLibrary.IsRedFont,
-                        SkipConditionLibrary.IsYellowFill,
-                        SkipConditionLibrary.IsStrikethrough
-                    }
+                    skipConditions: commonConditions
                 ),
 
                 "sales" => Create(
                     onlyGreen,
                     new ColumnConfiguration(Column.D, Column.E),
-                    skipConditions: new Func<IXLCell, bool>[]
-                    {
-                        SkipConditionLibrary.IsRedFont,
-                        SkipConditionLibrary.IsYellowFill,
-                        SkipConditionLibrary.IsStrikethrough,
-                        SkipConditionLibrary.IsOrangeFill
-                    }
+                    skipConditions: commonConditions.Append(SkipConditionLibrary.IsOrangeFill).ToArray()
                 ),
 
                 "operations" => Create(
                     onlyGreen,
                     new ColumnConfiguration(Column.E, Column.F),
-                    skipConditions: new Func<IXLCell, bool>[]
-                    {
-                        SkipConditionLibrary.IsRedFont,
-                        SkipConditionLibrary.IsYellowFill,
-                        SkipConditionLibrary.IsStrikethrough
-                    }
+                    skipConditions: commonConditions
                 ),
 
                 "support" => Create(
                     onlyGreen,
                     new ColumnConfiguration(Column.D, Column.E),
-                    skipConditions: new Func<IXLCell, bool>[]
-                    {
-                        SkipConditionLibrary.IsRedFont,
-                        SkipConditionLibrary.IsYellowFill,
-                        SkipConditionLibrary.IsStrikethrough
-                    },
+                    skipConditions: commonConditions,
                     stopCondition: StopConditionLibrary.IsGreyLine
                 ),
 
-                _ => throw new Exception($"{sheetName.Trim().ToLowerInvariant()} not supported")
+                _ => throw new Exception($"Sheet '{sheetName.Trim()}' not supported")
             };
         }
 
@@ -100,16 +80,14 @@ namespace DDtoERD
             Func<IXLRow, bool>? stopCondition = null
         )
         {
-            var conditions = new List<Func<IXLCell, bool>>();
+            List<Func<IXLCell, bool>> conditions = skipConditions.ToList();
 
             if (onlyGreen)
-                conditions.Add(SkipConditionLibrary.IsNotGreen);
+                conditions.Insert(0, SkipConditionLibrary.IsNotGreen);
 
             conditions.AddRange(skipConditions);
 
-            return stopCondition is null
-                ? new SheetConfiguration(columns, conditions.ToArray())
-                : new SheetConfiguration(columns, stopCondition, conditions.ToArray());
+            return new SheetConfiguration(columns, skipConditions, stopCondition);
         }
 
         /// <summary>
@@ -147,41 +125,32 @@ namespace DDtoERD
             Column datatype, Column relation,
             Column tableGroupName = Column.A, Column schemaName = Column.B, Column logicalName = Column.C)
         {
-            _tableGroupName = tableGroupName;
-            _schemaName = schemaName;
-            _logicalName = logicalName;
-            _dataType = datatype;
-            _relation = relation;
+            TableGroupName = (int)tableGroupName;
+            SchemaName = (int)schemaName;
+            LogicalName = (int)logicalName;
+            DataType = (int)datatype;
+            Relation = (int)relation;
         }
 
-        // Storing as Columns
-        private Column _tableGroupName { get; }
-        private Column _schemaName { get; }
-        private Column _logicalName { get; }
-        private Column _dataType { get; }
-        private Column _relation { get; }
-
-
-        // Expose as ints
         /// <summary>Column used to group table fields together</summary>
         /// <remarks>Defaults to column A</remarks>
-        internal int TableGroupName => (int)_tableGroupName;
+        internal int TableGroupName { get; }
 
         /// <summary>Column containing the table or field's schema name</summary>
         /// <remarks>Defaults to column B</remarks>
-        internal int SchemaName => (int)_schemaName;
+        internal int SchemaName { get; }
 
         /// <summary>Column containing the table or field's logical name</summary>
         /// <remarks>Defaults to column B</remarks>
-        internal int LogicalName => (int)_logicalName;
+        internal int LogicalName { get; }
 
         /// <summary>Column containing the D365 data type</summary>
         /// <remarks>Mandatory in constructor, no default</remarks>
-        internal int DataType => (int)_dataType;
+        internal int DataType { get; }
 
         /// <summary>Column containing relation to another table (for lookups)</summary>
         /// <remarks>Mandatory in constructor, no default</remarks>
-        internal int Relation => (int)_relation;
+        internal int Relation { get; }
 
     }
 
