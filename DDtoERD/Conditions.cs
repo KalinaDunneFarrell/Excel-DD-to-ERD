@@ -58,9 +58,10 @@ namespace DDtoERD
             if (!row.IsEmpty())
                 return false;
 
-            // if any cell isn't grey, this is not a dividing line
-            foreach (IXLCell cell in row.Cells())
+            // if any cell (chekc first 10) isn't grey, this is not a dividing line
+            for (int i = 1; i <= 10; i++)
             {
+                IXLCell cell = row.Cell(i);
                 if (!CellMetadataChecker.FillIsColor(cell, StandardColors.Grey25))
                     return false;
             }
