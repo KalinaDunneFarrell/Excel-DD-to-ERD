@@ -9,35 +9,33 @@ namespace DDtoERD
     /// <remarks>Return true = skip, return false = parse</remarks>
     internal static class SkipConditionLibrary
     {
-        // TODO: Only strikethrough is working
-
         internal static bool IsEmpty(IXLCell cell)
         {
             return cell.IsEmpty();
         }
 
-        internal static bool IsNotGreen(IXLCell cell)
+        internal static bool IsNotGreen(CellMetadataChecker checker, IXLCell cell)
         {
-            bool isGreenFont = CellMetadataChecker.FontIsColor(cell, StandardColors.Green) || CellMetadataChecker.FontIsColor(cell, StandardColors.LightGreen);
-            bool isGreenFill = CellMetadataChecker.FillIsColor(cell, StandardColors.Green) || CellMetadataChecker.FillIsColor(cell, StandardColors.LightGreen);
+            bool isGreenFont = checker.FontIsStandardColor(cell, StandardColors.Green) || checker.FontIsStandardColor(cell, StandardColors.LightGreen);
+            bool isGreenFill = checker.FillIsStandardColor(cell, StandardColors.Green) || checker.FillIsStandardColor(cell, StandardColors.LightGreen);
 
             // if green font or fill, return false
             return !(isGreenFont || isGreenFill);
         }
 
-        internal static bool IsRedFont(IXLCell cell)
+        internal static bool IsRedFont(CellMetadataChecker checker, IXLCell cell)
         {
-            return CellMetadataChecker.FontIsColor(cell, StandardColors.Red);
+            return checker.FontIsStandardColor(cell, StandardColors.Red);
         }
 
-        internal static bool IsYellowFill(IXLCell cell)
+        internal static bool IsYellowFill(CellMetadataChecker checker, IXLCell cell)
         {
-            return CellMetadataChecker.FillIsColor(cell, StandardColors.Yellow);
+            return checker.FillIsStandardColor(cell, StandardColors.Yellow);
         }
 
-        internal static bool IsOrangeFill(IXLCell cell)
+        internal static bool IsOrangeFill(CellMetadataChecker checker, IXLCell cell)
         {
-            return CellMetadataChecker.FillIsColor(cell, StandardColors.Orange);
+            return checker.FillIsStandardColor(cell, StandardColors.Orange);
         }
 
         internal static bool IsStrikethrough(IXLCell cell)
@@ -52,7 +50,7 @@ namespace DDtoERD
     /// <remarks>Really only for TP, but is a separate class to match the format of SkipConditions</remarks>
     internal static class StopConditionLibrary
     {
-        internal static bool IsGreyLine(IXLRow row)
+        internal static bool IsGreyLine(CellMetadataChecker checker, IXLRow row)
         {
             // do not skip if it has data
             if (!row.IsEmpty())
@@ -62,7 +60,7 @@ namespace DDtoERD
             for (int i = 1; i <= 10; i++)
             {
                 IXLCell cell = row.Cell(i);
-                if (!CellMetadataChecker.FillIsColor(cell, StandardColors.Grey25))
+                if (!checker.FillisThemeColor(cell, ThemeColors.Grey25.Theme, ThemeColors.Grey25.Tint))
                     return false;
             }
 
@@ -75,9 +73,15 @@ namespace DDtoERD
     /// <summary>
     /// General methods to check a cell against a color
     /// </summary>
-    internal static class CellMetadataChecker
+    internal class CellMetadataChecker
     {
-        internal static bool FillIsColor(IXLCell cell, System.Drawing.Color target)
+        private readonly IXLWorkbook _workbook;
+        internal CellMetadataChecker(IXLWorkbook workbook)
+        {
+            _workbook = workbook;
+        }
+
+        internal bool FillIsStandardColor(IXLCell cell, System.Drawing.Color target)
         {
             XLColor fillColor = cell.Style.Fill.BackgroundColor;
             if (fillColor.ColorType == XLColorType.Color)
@@ -89,7 +93,7 @@ namespace DDtoERD
             return false;
         }
 
-        internal static bool FontIsColor(IXLCell cell, System.Drawing.Color target)
+        internal bool FontIsStandardColor(IXLCell cell, System.Drawing.Color target)
         {
             XLColor fontColor = cell.Style.Font.FontColor;
             if (fontColor.ColorType == XLColorType.Color)
@@ -100,10 +104,19 @@ namespace DDtoERD
             }
             return false;
         }
+
+        internal bool FillisThemeColor(IXLCell cell, XLThemeColor targetTheme, double targetTint)
+        {
+            XLColor fill = cell.Style.Fill.BackgroundColor;
+
+            return fill.ColorType == XLColorType.Theme
+                && fill.ThemeColor == targetTheme
+                && Math.Abs(fill.ThemeTint - targetTint) < 0.001; // doubles can be weird
+        }
     }
 
     /// <summary>
-    /// Standard excel colors
+    /// Standard excel colors that do not change based on theme
     /// </summary>
     internal static class StandardColors
     {
@@ -112,6 +125,14 @@ namespace DDtoERD
         internal static System.Drawing.Color Orange = System.Drawing.Color.FromArgb(red: 255, green: 192, blue: 0); // ffc000
         internal static System.Drawing.Color Green = System.Drawing.Color.FromArgb(red: 0, green: 176, blue: 80); // 00b050
         internal static System.Drawing.Color LightGreen = System.Drawing.Color.FromArgb(red: 146, green: 208, blue: 80); // 92d050
-        internal static System.Drawing.Color Grey25 = System.Drawing.Color.FromArgb(red: 191, green: 191, blue: 191); // bfbfbf White, Background 1, Darker 25%
+
+    }
+
+    /// <summary>
+    /// Theme-specific excel colours: arrays where [0] is the theme color and [1] is the tint
+    /// </summary>
+    internal static class ThemeColors
+    {
+        internal static readonly (XLThemeColor Theme, double Tint) Grey25 = (XLThemeColor.Background1, -0.25); // bfbfbf White, Background 1, Darker 25%
     }
 }
