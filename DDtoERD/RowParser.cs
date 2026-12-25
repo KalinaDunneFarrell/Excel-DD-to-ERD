@@ -21,8 +21,8 @@ namespace DDtoERD
             return new Attribute(
                 schemaName: ParseSchemaName(),
                 logicalName: ParseLogicalName(),
-                datatype: ParseDatatype(),
-                relation: ParseRelation()
+                datatype: FormatDataType(_row.Cell(_config.Columns.DataType).Value.ToString()?.Trim() ?? ""),
+                relation: _row.Cell(_config.Columns.Relation).Value.ToString()?.Trim() ?? ""
             );
         }
 
@@ -60,23 +60,6 @@ namespace DDtoERD
         internal string ParseLogicalName()
         {
             return _row.Cell(_config.Columns.LogicalName).Value.ToString()?.Trim() ?? "";
-        }
-
-        /// <summary>
-        /// Read the datatype cell and return as formatted string
-        /// </summary>
-        internal string ParseDatatype()
-        {
-            string type = _row.Cell(_config.Columns.DataType).Value.ToString()?.Trim() ?? "";
-            return FormatDataType(type);
-        }
-
-        /// <summary>
-        /// Read the relation cell and return as formatted string
-        /// </summary>
-        internal string ParseRelation()
-        {
-            return _row.Cell(_config.Columns.Relation).Value.ToString()?.Trim() ?? "";
         }
 
 

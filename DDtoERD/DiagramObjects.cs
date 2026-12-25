@@ -17,8 +17,7 @@ namespace DDtoERD
             SchemaName = schemaName.Trim();
             LogicalName = logicalName.Trim();
 
-            // Check schema & logical names
-            Warnings = new Attribute(SchemaName, LogicalName, "Table").Warnings;
+            Warnings = NameValidator.Validate(SchemaName, LogicalName);
         }
 
         /// <summary>
@@ -75,8 +74,7 @@ namespace DDtoERD
                 LogicalName = logicalName.Trim();
                 DataType = datatype.Trim();
 
-                CheckLogicalIsLowercase();
-                CheckSchemaLogicalMatch();
+                Warnings = NameValidator.Validate(SchemaName, LogicalName);
             }
         }
 
@@ -100,24 +98,22 @@ namespace DDtoERD
                 output += " " + $"[ref: > {Relation}.id]";
             return output;
         }
+    }
 
-        /// <summary>
-        /// Check if the logical name is written in lowercase
-        /// </summary>
-        private void CheckLogicalIsLowercase()
+    internal static class NameValidator
+    {
+        internal static List<string> Validate(string schemaName, string logicalName)
         {
-            if (!string.Equals(LogicalName, LogicalName!.ToLower()))
-                Warnings.Add($"Logical name '{LogicalName}' is not lower case");
-        }
+            List<string> warnings = new();
 
-        /// <summary>
-        /// Check if the logical name is just the lowercase version of the schema name
-        /// </summary>
-        private void CheckSchemaLogicalMatch()
-        {
+            if (!string.Equals(logicalName, logicalName!.ToLower()))
+                warnings.Add($"Logical name '{logicalName}' is not lower case");
+
             // Set both to lower to make sure it's not triggering because logical isn't lower
-            if (!string.Equals(SchemaName!.ToLower(), LogicalName!.ToLower()))
-                Warnings.Add($"Schema and logical names do not match: {SchemaName}, {LogicalName}");
+            if (!string.Equals(schemaName!.ToLower(), logicalName!.ToLower()))
+                warnings.Add($"Schema and logical names do not match: {schemaName}, {logicalName}");
+
+            return warnings;
         }
     }
 }
