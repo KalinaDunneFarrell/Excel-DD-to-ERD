@@ -42,13 +42,14 @@ namespace DDtoERD
                 Console.WriteLine($"Parsing '{sheetName}'");
                 try
                 {
-                    SheetConfiguration config = SheetConfiguration.GetConfiguration(sheetName, onlyGreen);
+                    CellMetadataChecker checker = new(workbook);
+                    SheetConfiguration config = SheetConfiguration.GetConfiguration(checker, sheetName, onlyGreen);
                     IXLWorksheet sheet = workbook.Worksheet(sheetName);
                     ParseSheet(sheet, config, output);
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine($"Error parsing worksheet '{sheetName}': {e.Message}");
+                    Console.WriteLine($"Error parsing worksheet '{sheetName}': {e.Message}\n");
                     continue;
                 }
                 Console.WriteLine($"Parsed '{sheetName}'\n");

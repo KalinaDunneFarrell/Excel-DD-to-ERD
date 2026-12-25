@@ -30,55 +30,88 @@ namespace DDtoERD
         /// Get the configuration for the current sheet
         /// </summary>
         /// <remarks>MUST BE UPDATED FOR THE OFFICAL DD</remarks>
-        internal static SheetConfiguration GetConfiguration(string sheetname, bool onlyGreen)
+        internal static SheetConfiguration GetConfiguration(CellMetadataChecker checker, string sheetName, bool onlyGreen)
         {
-            sheetname = sheetname.Trim().ToLower();
-            SheetConfiguration config = (sheetname) switch
+            // based on name (lower) create the 
+            return sheetName.Trim().ToLowerInvariant() switch
             {
-                "core" => SC_Core,
-                "sales" => SC_Sales,
-                "operations" => SC_Operations,
-                "support" => SC_Support,
-                _ => throw new Exception($"{sheetname} not supported")
+                "core" => Create(
+                    checker, onlyGreen,
+                    new ColumnConfiguration(Column.D, Column.F),
+                    skipConditions: new Func<IXLCell, bool>[]
+                    {
+                        cell => SkipConditionLibrary.IsRedFont(checker, cell),
+                        cell => SkipConditionLibrary.IsYellowFill(checker, cell),
+                        SkipConditionLibrary.IsStrikethrough
+                    }
+                ),
+
+                "sales" => Create(
+                    checker, onlyGreen,
+                    new ColumnConfiguration(Column.D, Column.E),
+                    skipConditions: new Func<IXLCell, bool>[]
+                    {
+                        cell => SkipConditionLibrary.IsRedFont(checker, cell),
+                        cell => SkipConditionLibrary.IsYellowFill(checker, cell),
+                        SkipConditionLibrary.IsStrikethrough,
+                        cell => SkipConditionLibrary.IsOrangeFill(checker, cell)
+                    }
+                ),
+
+                "operations" => Create(
+                    checker, onlyGreen,
+                    new ColumnConfiguration(Column.E, Column.F),
+                    skipConditions: new Func<IXLCell, bool>[]
+                    {
+                        cell => SkipConditionLibrary.IsRedFont(checker, cell),
+                        cell => SkipConditionLibrary.IsYellowFill(checker, cell),
+                        SkipConditionLibrary.IsStrikethrough
+                    }
+                ),
+
+                "support" => Create(
+                    checker, onlyGreen,
+                    new ColumnConfiguration(Column.D, Column.E),
+                    skipConditions: new Func<IXLCell, bool>[]
+                    {
+                        cell => SkipConditionLibrary.IsRedFont(checker, cell),
+                        cell => SkipConditionLibrary.IsYellowFill(checker, cell),
+                        SkipConditionLibrary.IsStrikethrough
+                    },
+                    stopCondition: row => StopConditionLibrary.IsGreyLine(checker, row)
+                ),
+
+                _ => throw new Exception($"{sheetName.Trim().ToLowerInvariant()} not supported")
             };
-
-            if (onlyGreen)
-                config._skipConditions.Insert(0, SkipConditionLibrary.IsNotGreen);
-
-            return config;
         }
 
-        // Define configuration for each sheet in the workbook
-        /// <summary>Configuration for the 'Core' sheet</summary>
-        private static readonly SheetConfiguration SC_Core = new SheetConfiguration
-        (
-            new ColumnConfiguration(datatype: Column.D, relation: Column.F),
-            SkipConditionLibrary.IsRedFont, SkipConditionLibrary.IsYellowFill, SkipConditionLibrary.IsStrikethrough
-        );
+        /// <summary>
+        /// Create a sheet configuration
+        /// </summary>
+        /// <param name="checker">CellMetadataChecker used for skip and stop conditions</param>
+        /// <param name="columns">Collection of column indexes used to parse the sheet</param>
+        /// <param name="onlyGreen">Only display green fields?</param>
+        /// <param name="skipConditions">Functions where if they return true, skip the row</param>
+        /// <param name="stopCondition">A function that will the sheet parsing at that row</param>
+        private static SheetConfiguration Create(
+            CellMetadataChecker checker,
+            bool onlyGreen,
+            ColumnConfiguration columns,
+            Func<IXLCell, bool>[] skipConditions,
+            Func<IXLRow, bool>? stopCondition = null
+        )
+        {
+            var conditions = new List<Func<IXLCell, bool>>();
 
-        /// <summary>Configuration for the 'Sales' sheet</summary>
-        private static readonly SheetConfiguration SC_Sales = new SheetConfiguration
-        (
-            new ColumnConfiguration(datatype: Column.D, relation: Column.E),
-            SkipConditionLibrary.IsRedFont, SkipConditionLibrary.IsYellowFill, SkipConditionLibrary.IsStrikethrough,
-            SkipConditionLibrary.IsOrangeFill
-        );
+            if (onlyGreen)
+                conditions.Add(cell => SkipConditionLibrary.IsNotGreen(checker, cell));
 
-        /// <summary>Configuration for the 'Operarions' sheet</summary>
-        private static readonly SheetConfiguration SC_Operations = new SheetConfiguration
-        (
-            new ColumnConfiguration(datatype: Column.E, relation: Column.F),
-            SkipConditionLibrary.IsRedFont, SkipConditionLibrary.IsYellowFill, SkipConditionLibrary.IsStrikethrough
-        // Specifically contains orange fill that is not meant to be skipped
-        );
+            conditions.AddRange(skipConditions);
 
-        /// <summary>Configuration for the 'Support' sheet</summary>
-        private static readonly SheetConfiguration SC_Support = new SheetConfiguration
-        (
-            new ColumnConfiguration(datatype: Column.D, relation: Column.F),
-            StopConditionLibrary.IsGreyLine,
-            SkipConditionLibrary.IsRedFont, SkipConditionLibrary.IsYellowFill, SkipConditionLibrary.IsStrikethrough
-        );
+            return stopCondition is null
+                ? new SheetConfiguration(columns, conditions.ToArray())
+                : new SheetConfiguration(columns, stopCondition, conditions.ToArray());
+        }
 
         /// <summary>
         /// Determine if the row should be skipped based on the first cell in the row
