@@ -31,18 +31,24 @@ namespace DDtoERD
         /// </summary>
         internal string ParseGroupingName()
         {
-            string name = _row.Cell(_config.Columns.TableGroupName).Value.ToString()?.Trim() ?? "";
-            // Remove leading *(...)
-            if (name.StartsWith("*("))
-                name = name.Substring(2);
+            string name = _row.Cell(_config.Columns.TableGroupName).GetString().Trim();
+
+            // Remove leading asterisk
+            name = name.TrimStart('*').Trim();
+
             // Remove leading (...)
-            else if (name.StartsWith("("))
-                name = name.Substring(1);
+            if (name.StartsWith('('))
+            {
+                int closingBracket = name.IndexOf(')');
+                if (closingBracket >= 0)
+                    name = name[(closingBracket + 1)..].Trim();
+            }
 
             // Remove trailing (...)
-            int bracketPos = name.IndexOf('(');
-            if (bracketPos >= 0)
-                name = name[..bracketPos];
+            int openingBracket = name.IndexOf('(');
+            if (openingBracket >= 0)
+                name = name[..openingBracket].Trim();
+
             return name;
         }
 
@@ -68,7 +74,7 @@ namespace DDtoERD
         /// </summary>
         private string FormatDataType(string longType)
         {
-            longType = longType.ToLower();
+            longType = longType.ToLowerInvariant();
             int bracketPos = longType.IndexOf('(');
             string label = bracketPos >= 0
                 ? longType[..bracketPos].Trim()

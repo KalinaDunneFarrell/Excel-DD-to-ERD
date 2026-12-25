@@ -11,11 +11,11 @@ namespace DDtoERD
         /// <summary>
         /// Define a sheet with a stop condition
         /// </summary>
-        private SheetConfiguration(ColumnConfiguration columns, Func<IXLCell,
-            bool>[] skipConditions, Func<IXLRow, bool>? stopCondition = null)
+        private SheetConfiguration(ColumnConfiguration columns, List<Func<IXLCell,
+            bool>> skipConditions, Func<IXLRow, bool>? stopCondition = null)
         {
             Columns = columns;
-            _skipConditions = skipConditions.ToList()!;
+            _skipConditions = skipConditions;
             _stopCondition = stopCondition;
         }
 
@@ -25,7 +25,7 @@ namespace DDtoERD
         /// <remarks>MUST BE UPDATED FOR THE OFFICAL DD</remarks>
         internal static SheetConfiguration GetConfiguration(string sheetName, bool onlyGreen)
         {
-            Func<IXLCell, bool>[] commonConditions =
+            List<Func<IXLCell, bool>> commonConditions = new()
             {
                 SkipConditionLibrary.IsRedFont,
                 SkipConditionLibrary.IsYellowFill,
@@ -45,7 +45,7 @@ namespace DDtoERD
                 "sales" => Create(
                     onlyGreen,
                     new ColumnConfiguration(Column.D, Column.E),
-                    skipConditions: commonConditions.Append(SkipConditionLibrary.IsOrangeFill).ToArray()
+                    skipConditions: commonConditions.Append(SkipConditionLibrary.IsOrangeFill).ToList()
                 ),
 
                 "operations" => Create(
@@ -76,14 +76,14 @@ namespace DDtoERD
         private static SheetConfiguration Create(
             bool onlyGreen,
             ColumnConfiguration columns,
-            Func<IXLCell, bool>[] skipConditions,
+            List<Func<IXLCell, bool>> skipConditions,
             Func<IXLRow, bool>? stopCondition = null
         )
         {
-            List<Func<IXLCell, bool>> conditions = skipConditions.ToList();
+            List<Func<IXLCell, bool>> conditions = new();
 
             if (onlyGreen)
-                conditions.Insert(0, SkipConditionLibrary.IsNotGreen);
+                conditions.Append(SkipConditionLibrary.IsNotGreen);
 
             conditions.AddRange(skipConditions);
 

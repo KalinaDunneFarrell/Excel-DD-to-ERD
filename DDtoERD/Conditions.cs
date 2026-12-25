@@ -9,11 +9,6 @@ namespace DDtoERD
     /// <remarks>Return true = skip, return false = parse</remarks>
     internal static class SkipConditionLibrary
     {
-        internal static bool IsEmpty(IXLCell cell)
-        {
-            return cell.IsEmpty();
-        }
-
         internal static bool IsNotGreen(IXLCell cell)
         {
             bool isGreenFont = CellMetadataChecker.FontIsStandardColor(cell, StandardColors.Green) || CellMetadataChecker.FontIsStandardColor(cell, StandardColors.LightGreen);

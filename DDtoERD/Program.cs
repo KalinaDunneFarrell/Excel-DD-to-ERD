@@ -66,8 +66,9 @@ namespace DDtoERD
         {
             Table? currentTable = null;
 
+            int lastRow = sheet.LastRowUsed()?.RowNumber() ?? 1;
             // for each row, skipping 1st row
-            for (int i = 2; i <= sheet.RowsUsed().Count(); i++)
+            for (int i = 2; i <= lastRow; i++)
             {
                 IXLRow row = sheet.Row(i);
 

@@ -47,8 +47,6 @@ namespace DDtoERD
         internal string DataType { get; private set; }
         internal string? Relation { get; private set; }
 
-        internal bool IsIdAttribute { get; set; } = false;
-
         /// <summary>
         /// Collection of warnings to print to console
         /// </summary>
@@ -84,7 +82,7 @@ namespace DDtoERD
         internal Attribute(string schemaName, string logicalName, string datatype, string relation)
             : this(schemaName, logicalName, datatype)
         {
-            if (string.Equals(datatype.ToLower(), "lookup"))
+            if (string.Equals(DataType.ToLowerInvariant(), "lookup"))
                 Relation = relation.Trim();
         }
 
@@ -106,11 +104,11 @@ namespace DDtoERD
         {
             List<string> warnings = new();
 
-            if (!string.Equals(logicalName, logicalName!.ToLower()))
+            if (!string.Equals(logicalName, logicalName.ToLowerInvariant()))
                 warnings.Add($"Logical name '{logicalName}' is not lower case");
 
             // Set both to lower to make sure it's not triggering because logical isn't lower
-            if (!string.Equals(schemaName!.ToLower(), logicalName!.ToLower()))
+            if (!string.Equals(schemaName.ToLowerInvariant(), logicalName.ToLowerInvariant()))
                 warnings.Add($"Schema and logical names do not match: {schemaName}, {logicalName}");
 
             return warnings;
