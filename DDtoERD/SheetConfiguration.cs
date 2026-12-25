@@ -4,9 +4,9 @@ namespace DDtoERD
 {
     internal class SheetConfiguration
     {
-        internal ColumnConfiguration Columns;
+        internal ColumnConfiguration Columns { get; }
         private readonly List<Func<IXLCell, bool>> _skipConditions;
-        private readonly Func<IXLRow, bool>? _stopCondition = null;
+        private readonly Func<IXLRow, bool>? _stopCondition;
 
         /// <summary>
         /// Define a sheet with a stop condition
@@ -25,12 +25,11 @@ namespace DDtoERD
         /// <remarks>MUST BE UPDATED FOR THE OFFICAL DD</remarks>
         internal static SheetConfiguration GetConfiguration(string sheetName, bool onlyGreen)
         {
-            List<Func<IXLCell, bool>> commonConditions = new()
-            {
+            List<Func<IXLCell, bool>> commonConditions = [
                 SkipConditionLibrary.IsRedFont,
                 SkipConditionLibrary.IsYellowFill,
                 SkipConditionLibrary.IsStrikethrough
-            };
+            ];
 
 
             // based on name (lower) create the 
@@ -68,7 +67,6 @@ namespace DDtoERD
         /// <summary>
         /// Create a sheet configuration
         /// </summary>
-        /// <param name="checker">CellMetadataChecker used for skip and stop conditions</param>
         /// <param name="columns">Collection of column indexes used to parse the sheet</param>
         /// <param name="onlyGreen">Only display green fields?</param>
         /// <param name="skipConditions">Functions where if they return true, skip the row</param>
@@ -80,14 +78,14 @@ namespace DDtoERD
             Func<IXLRow, bool>? stopCondition = null
         )
         {
-            List<Func<IXLCell, bool>> conditions = new();
+            List<Func<IXLCell, bool>> conditions = [];
 
             if (onlyGreen)
-                conditions.Append(SkipConditionLibrary.IsNotGreen);
+                conditions.Add(SkipConditionLibrary.IsNotGreen);
 
             conditions.AddRange(skipConditions);
 
-            return new SheetConfiguration(columns, skipConditions, stopCondition);
+            return new SheetConfiguration(columns, conditions, stopCondition);
         }
 
         /// <summary>
@@ -104,10 +102,7 @@ namespace DDtoERD
         /// </summary>
         internal bool ShouldStopParsing(IXLRow row)
         {
-            if (_stopCondition == null)
-                return false;
-            else
-                return _stopCondition(row);
+            return _stopCondition?.Invoke(row) ?? false;
         }
     }
 
@@ -141,7 +136,7 @@ namespace DDtoERD
         internal int SchemaName { get; }
 
         /// <summary>Column containing the table or field's logical name</summary>
-        /// <remarks>Defaults to column B</remarks>
+        /// <remarks>Defaults to column C</remarks>
         internal int LogicalName { get; }
 
         /// <summary>Column containing the D365 data type</summary>

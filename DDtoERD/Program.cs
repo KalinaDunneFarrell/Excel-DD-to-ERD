@@ -14,44 +14,49 @@ namespace DDtoERD
             // [2] = optional bool, format only greens
             bool onlyGreen = false;
 
-            if (args.Count() == 0)
+            if (args.Length == 0)
             {
                 Console.WriteLine("Path to Excel file not provided, cannot scan");
                 return;
             }
-            else if (args.Count() == 1)
+            else if (args.Length == 1)
             {
                 Console.WriteLine("No target sheets provided, nothing to scan");
                 return;
             }
-            else if (args.Count() == 3)
+            else if (args.Length == 3)
             {
                 if (bool.TryParse(args[2], out bool casted))
                     onlyGreen = casted;
                 else
                     Console.WriteLine($"{args[2]} must be 'true' or 'false', defaulting to false");
             }
+            else if (args.Length > 3)
+            {
+                throw new Exception("Too many arguments. \nPass the excel file, a single string of sheet names, and \"true\" or \"false\"");
+            }
 
-            XLWorkbook workbook = new(args[0]);
+            using XLWorkbook workbook = new(args[0]);
             string[] sheetNames = args[1].Split(',');
             StringBuilder output = new();
 
             // Parse the workbook
             foreach (string sheetName in sheetNames)
             {
-                Console.WriteLine($"Parsing '{sheetName}'");
+                string name = sheetName.Trim();
+                Console.WriteLine($"Parsing '{name}'");
                 try
                 {
-                    SheetConfiguration config = SheetConfiguration.GetConfiguration(sheetName, onlyGreen);
-                    IXLWorksheet sheet = workbook.Worksheet(sheetName);
+                    SheetConfiguration config = SheetConfiguration.GetConfiguration(name, onlyGreen);
+                    IXLWorksheet sheet = workbook.Worksheet(name);
                     ParseSheet(sheet, config, output);
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine($"Error parsing worksheet '{sheetName}': {e.Message}\n");
+                    Console.WriteLine($"Error parsing worksheet '{name}': {e.Message}\n");
                     continue;
                 }
-                Console.WriteLine($"Parsed '{sheetName}'\n");
+                Console.WriteLine($"Parsed '{name}'\n");
             }
 
             // Paste output into user's clipboard
@@ -83,16 +88,12 @@ namespace DDtoERD
                 if (currentTable == null || !string.Equals(groupingName, currentTable.GroupingName))
                 {
                     // format the table & add output if it exists & has attributes
-                    if (currentTable != null && currentTable.Attributes.Count() > 0)
+                    if (currentTable != null && currentTable.Attributes.Count > 0)
                         output.AppendLine(currentTable.Format());
 
                     // start new table & print any warnings
                     currentTable = new Table(groupingName, parser.ParseSchemaName(), parser.ParseLogicalName());
-                    if (currentTable.Warnings.Count() > 0)
-                    {
-                        foreach (string warning in currentTable.Warnings)
-                            Console.WriteLine($" > Warning for row {i}: {warning}");
-                    }
+                    PrintWarnings(currentTable.Warnings, i);
                 }
                 else
                 {
@@ -103,17 +104,19 @@ namespace DDtoERD
                     // adding attribute to current table
                     Attribute attribute = parser.ParseAttribute();
                     currentTable.Attributes.Add(attribute);
-                    if (attribute.Warnings.Count() > 0)
-                    {
-                        foreach (string warning in attribute.Warnings)
-                            Console.WriteLine($" > Warning for row {i}: {warning}");
-                    }
+                    PrintWarnings(attribute.Warnings, i);
                 }
             }
 
             // format the last table & add output if it exists & has attributes
-            if (currentTable != null && currentTable.Attributes.Count() > 0)
+            if (currentTable != null && currentTable.Attributes.Count > 0)
                 output.AppendLine(currentTable.Format());
+        }
+
+        private static void PrintWarnings(List<string> warnings, int row)
+        {
+            foreach (string warning in warnings)
+                Console.WriteLine($" > Warning for row {row}: {warning}");
         }
     }
 }

@@ -11,11 +11,12 @@ namespace DDtoERD
     {
         internal static bool IsNotGreen(IXLCell cell)
         {
-            bool isGreenFont = CellMetadataChecker.FontIsStandardColor(cell, StandardColors.Green) || CellMetadataChecker.FontIsStandardColor(cell, StandardColors.LightGreen);
-            bool isGreenFill = CellMetadataChecker.FillIsStandardColor(cell, StandardColors.Green) || CellMetadataChecker.FillIsStandardColor(cell, StandardColors.LightGreen);
-
-            // if green font or fill, return false
-            return !(isGreenFont || isGreenFill);
+            return !(
+                CellMetadataChecker.FontIsStandardColor(cell, StandardColors.Green) ||
+                CellMetadataChecker.FontIsStandardColor(cell, StandardColors.LightGreen) ||
+                CellMetadataChecker.FillIsStandardColor(cell, StandardColors.Green) ||
+                CellMetadataChecker.FillIsStandardColor(cell, StandardColors.LightGreen)
+            );
         }
 
         internal static bool IsRedFont(IXLCell cell)
@@ -73,25 +74,15 @@ namespace DDtoERD
         internal static bool FillIsStandardColor(IXLCell cell, System.Drawing.Color target)
         {
             XLColor fillColor = cell.Style.Fill.BackgroundColor;
-            if (fillColor.ColorType == XLColorType.Color)
-            {
-                System.Drawing.Color current = fillColor.Color;
-                if (current == target)
-                    return true;
-            }
-            return false;
+            return fillColor.ColorType == XLColorType.Color
+                && fillColor.Color == target;
         }
 
         internal static bool FontIsStandardColor(IXLCell cell, System.Drawing.Color target)
         {
             XLColor fontColor = cell.Style.Font.FontColor;
-            if (fontColor.ColorType == XLColorType.Color)
-            {
-                System.Drawing.Color current = fontColor.Color;
-                if (current == target)
-                    return true;
-            }
-            return false;
+            return fontColor.ColorType == XLColorType.Color
+                && fontColor.Color == target;
         }
 
         internal static bool FillisThemeColor(IXLCell cell, XLThemeColor targetTheme, double targetTint)

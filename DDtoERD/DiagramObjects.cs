@@ -5,11 +5,11 @@ namespace DDtoERD
 {
     internal class Table
     {
-        internal string GroupingName { get; private set; }
-        internal string SchemaName { get; private set; }
-        internal string LogicalName { get; private set; }
-        internal List<Attribute> Attributes = new();
-        internal List<string> Warnings = new();
+        internal string GroupingName { get; }
+        internal string SchemaName { get; }
+        internal string LogicalName { get; }
+        internal List<Attribute> Attributes { get; } = [];
+        internal List<string> Warnings { get; } = [];
 
         internal Table(string groupingName, string schemaName, string logicalName)
         {
@@ -17,7 +17,7 @@ namespace DDtoERD
             SchemaName = schemaName.Trim();
             LogicalName = logicalName.Trim();
 
-            Warnings = NameValidator.Validate(SchemaName, LogicalName);
+            Warnings.AddRange(NameValidator.Validate(SchemaName, LogicalName));
         }
 
         /// <summary>
@@ -42,15 +42,15 @@ namespace DDtoERD
     /// </summary>
     internal class Attribute
     {
-        internal string SchemaName { get; private set; }
-        internal string LogicalName { get; private set; }
-        internal string DataType { get; private set; }
-        internal string? Relation { get; private set; }
+        internal string SchemaName { get; }
+        internal string LogicalName { get; }
+        internal string DataType { get; }
+        internal string? Relation { get; }
 
         /// <summary>
         /// Collection of warnings to print to console
         /// </summary>
-        internal List<string> Warnings { get; } = new();
+        internal List<string> Warnings { get; } = [];
 
         /// <summary>
         /// Create an attribute without a relation
@@ -72,7 +72,7 @@ namespace DDtoERD
                 LogicalName = logicalName.Trim();
                 DataType = datatype.Trim();
 
-                Warnings = NameValidator.Validate(SchemaName, LogicalName);
+                Warnings.AddRange(NameValidator.Validate(SchemaName, LogicalName));
             }
         }
 
@@ -82,7 +82,7 @@ namespace DDtoERD
         internal Attribute(string schemaName, string logicalName, string datatype, string relation)
             : this(schemaName, logicalName, datatype)
         {
-            if (string.Equals(DataType.ToLowerInvariant(), "lookup"))
+            if (string.Equals(DataType, "lookup", StringComparison.OrdinalIgnoreCase))
                 Relation = relation.Trim();
         }
 
@@ -91,10 +91,9 @@ namespace DDtoERD
         /// </summary>
         internal string Format()
         {
-            string output = $"{LogicalName} {DataType}";
-            if (!string.IsNullOrWhiteSpace(Relation))
-                output += " " + $"[ref: > {Relation}.id]";
-            return output;
+            return string.IsNullOrWhiteSpace(Relation)
+                ? $"{LogicalName} {DataType}"
+                : $"{LogicalName} {DataType} [ref: > {Relation}.id]";
         }
     }
 
@@ -102,13 +101,13 @@ namespace DDtoERD
     {
         internal static List<string> Validate(string schemaName, string logicalName)
         {
-            List<string> warnings = new();
+            List<string> warnings = [];
 
             if (!string.Equals(logicalName, logicalName.ToLowerInvariant()))
                 warnings.Add($"Logical name '{logicalName}' is not lower case");
 
             // Set both to lower to make sure it's not triggering because logical isn't lower
-            if (!string.Equals(schemaName.ToLowerInvariant(), logicalName.ToLowerInvariant()))
+            if (!string.Equals(schemaName, logicalName, StringComparison.OrdinalIgnoreCase))
                 warnings.Add($"Schema and logical names do not match: {schemaName}, {logicalName}");
 
             return warnings;

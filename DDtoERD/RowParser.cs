@@ -4,8 +4,8 @@ namespace DDtoERD
 {
     internal class RowParser
     {
-        private IXLRow _row;
-        private SheetConfiguration _config;
+        private readonly IXLRow _row;
+        private readonly SheetConfiguration _config;
 
         internal RowParser(IXLRow row, SheetConfiguration config)
         {
@@ -21,8 +21,8 @@ namespace DDtoERD
             return new Attribute(
                 schemaName: ParseSchemaName(),
                 logicalName: ParseLogicalName(),
-                datatype: FormatDataType(_row.Cell(_config.Columns.DataType).Value.ToString()?.Trim() ?? ""),
-                relation: _row.Cell(_config.Columns.Relation).Value.ToString()?.Trim() ?? ""
+                datatype: FormatDataType(_row.Cell(_config.Columns.DataType).GetString().Trim()),
+                relation: _row.Cell(_config.Columns.Relation).GetString().Trim()
             );
         }
 
@@ -57,7 +57,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseSchemaName()
         {
-            return _row.Cell(_config.Columns.SchemaName).Value.ToString()?.Trim() ?? "";
+            return _row.Cell(_config.Columns.SchemaName).GetString().Trim();
         }
 
         /// <summary>
@@ -65,14 +65,14 @@ namespace DDtoERD
         /// </summary>
         internal string ParseLogicalName()
         {
-            return _row.Cell(_config.Columns.LogicalName).Value.ToString()?.Trim() ?? "";
+            return _row.Cell(_config.Columns.LogicalName).GetString().Trim();
         }
 
 
         /// <summary>
         /// Turn the many ways a datatype is written into a single format
         /// </summary>
-        private string FormatDataType(string longType)
+        private static string FormatDataType(string longType)
         {
             longType = longType.ToLowerInvariant();
             int bracketPos = longType.IndexOf('(');
