@@ -4,8 +4,8 @@ namespace DDtoERD
 {
     internal class RowParser
     {
-        private IXLRow _row;
-        private SheetConfiguration _config;
+        private readonly IXLRow _row;
+        private readonly SheetConfiguration _config;
 
         internal RowParser(IXLRow row, SheetConfiguration config)
         {
@@ -21,8 +21,8 @@ namespace DDtoERD
             return new Attribute(
                 schemaName: ParseSchemaName(),
                 logicalName: ParseLogicalName(),
-                datatype: ParseDatatype(),
-                relation: ParseRelation()
+                datatype: FormatDataType(_row.Cell(_config.Columns.DataType).GetString().Trim()),
+                relation: _row.Cell(_config.Columns.Relation).GetString().Trim()
             );
         }
 
@@ -31,18 +31,24 @@ namespace DDtoERD
         /// </summary>
         internal string ParseGroupingName()
         {
-            string name = _row.Cell(_config.Columns.TableGroupName).Value.ToString()?.Trim() ?? "";
-            // Remove leading *(...)
-            if (name.StartsWith("*("))
-                name = name.Substring(2);
+            string name = _row.Cell(_config.Columns.TableGroupName).GetString().Trim();
+
+            // Remove leading asterisk
+            name = name.TrimStart('*').Trim();
+
             // Remove leading (...)
-            else if (name.StartsWith("("))
-                name = name.Substring(1);
+            if (name.StartsWith('('))
+            {
+                int closingBracket = name.IndexOf(')');
+                if (closingBracket >= 0)
+                    name = name[(closingBracket + 1)..].Trim();
+            }
 
             // Remove trailing (...)
-            int bracketPos = name.IndexOf('(');
-            if (bracketPos >= 0)
-                name = name[..bracketPos];
+            int openingBracket = name.IndexOf('(');
+            if (openingBracket >= 0)
+                name = name[..openingBracket].Trim();
+
             return name;
         }
 
@@ -51,7 +57,7 @@ namespace DDtoERD
         /// </summary>
         internal string ParseSchemaName()
         {
-            return _row.Cell(_config.Columns.SchemaName).Value.ToString()?.Trim() ?? "";
+            return _row.Cell(_config.Columns.SchemaName).GetString().Trim();
         }
 
         /// <summary>
@@ -59,33 +65,16 @@ namespace DDtoERD
         /// </summary>
         internal string ParseLogicalName()
         {
-            return _row.Cell(_config.Columns.LogicalName).Value.ToString()?.Trim() ?? "";
-        }
-
-        /// <summary>
-        /// Read the datatype cell and return as formatted string
-        /// </summary>
-        internal string ParseDatatype()
-        {
-            string type = _row.Cell(_config.Columns.DataType).Value.ToString()?.Trim() ?? "";
-            return FormatDataType(type);
-        }
-
-        /// <summary>
-        /// Read the relation cell and return as formatted string
-        /// </summary>
-        internal string ParseRelation()
-        {
-            return _row.Cell(_config.Columns.Relation).Value.ToString()?.Trim() ?? "";
+            return _row.Cell(_config.Columns.LogicalName).GetString().Trim();
         }
 
 
         /// <summary>
         /// Turn the many ways a datatype is written into a single format
         /// </summary>
-        private string FormatDataType(string longType)
+        private static string FormatDataType(string longType)
         {
-            longType = longType.ToLower();
+            longType = longType.ToLowerInvariant();
             int bracketPos = longType.IndexOf('(');
             string label = bracketPos >= 0
                 ? longType[..bracketPos].Trim()
