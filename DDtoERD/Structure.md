@@ -15,7 +15,7 @@ Explanation of each file.
 	* Required because sheets have minor differences
 * Has static instances & a switch method to get each instance based on sheet name
 
-## Conditions.cs
+## Conditions.cs (all static)
 Used for SheetConfiguration - provides static instances of skip & stop conditions, allowing for multiple sheets to have the same (named) conditions
 * Has static `SkipConditionLibrary`: collection of methods which act on a single cell. When the method returns true, do not parse the row.
   * IsNotGreen: Skip when neither cell fill nor font are green
@@ -34,6 +34,6 @@ Provides `Table` and `Attribute` class structure to use when parsing a sheet.
 
 ## RowParser.cs
 Provides functionality to parse a row from a sheet.
-* General `Parse<Column>()` method
+* General `Parse<Column>()` methods
 * Replaces text when parsing a cell (i.e. normalizes datatype)
 * Does not format text into DBDiagram.io format.
